@@ -1,0 +1,1655 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `e473f39a-97a6-44c0-8f08-2515cbf20b95`  
+> - **Started:** 4/27/2026, 11:13:11 AM  
+> - **Duration:** 3m 7s  
+> - **Exported:** 4/27/2026, 11:16:18 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_9a5166c1.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 5s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_9a5166c1.txt.**
+
+/tmp/prompt_9a5166c1.txt
+
+<details>
+<summary>55 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: encode/httpx
+7. - Local repo: /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo  (read & edit files here)
+8. - Docker container: bugbash-e54cde14  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. **Something broke with response handling after upgrading httpx — content from responses with unusual encodings now crashes**
+12. 
+13. Hi, I just upgraded httpx to the latest version and my application is now crashing when it reads certain API responses. Previously everything was working fine — the response body would come through as raw bytes if the server sent some unusual or proprietary compression header. Now instead of just giving me the content, it throws some kind of decoding error and my whole request pipeline blows up.
+14. 
+15. The server I'm talking to sometimes sends responses with a custom or nonstandard compression scheme in the response headers. I don't control that server. Before the upgrade, httpx just gracefully handled this and gave me back the raw bytes, which was perfectly fine for my use case. Now it seems like the library is being way too strict about what it accepts.
+16. 
+17. I'm running Python 3.9 on Ubuntu, httpx installed via pip. I initially thought maybe it was a zlib or brotli dependency version issue since those are the common decompression backends, but I verified all my compression libraries are up to date. I also tried downgrading brotli and that didn't help either. Maybe something changed with how chardet or charset detection interacts with the response processing? Not sure.
+18. 
+19. The error message mentions something about unsupported encoding and lists the ones it knows about. But the thing is, I don't care if it can't decompress it — I just want the raw bytes like before. This is a regression because the old behavior was to silently pass through content it didn't know how to decompress, which is the correct thing to do when dealing with servers you can't control.
+20. 
+21. This is blocking our deployment — we have several microservices that talk to legacy backends that send nonstandard encoding headers, and they're all failing now. Would really appreciate a fix or at least a workaround.
+22. 
+23. Environment:
+24. - Python 3.9.18
+25. - Ubuntu 22.04
+26. - httpx latest from pip
+27. - Also seeing some unrelated async generator warnings in our test suite with trio, not sure if that's connected
+28. 
+29. ## Setup (if needed)
+30. ```bash
+31. docker exec bugbash-e54cde14 bash -c "cd /repo && pip install -e ."
+32. ```
+33. 
+34. ## Testing
+35. Files are bind-mounted — edits in /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo are immediately visible
+36. in the container. No sync step is needed.
+37. ```bash
+38. docker exec bugbash-e54cde14 bash -c "cd /repo && python3 -m pytest tests/test_decoders.py::test_invalid_content_encoding_header tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+39. ```
+40. 
+41. ## Workflow
+42. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo.
+43.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+44. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+45. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo.
+46. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+47.    docker exec bugbash-e54cde14 bash -c "cd /repo && python3 -m pytest tests/test_decoders.py::test_invalid_content_encoding_header tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+48. 5. **Iterate** until all tests pass.
+49. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo && git diff` to output the final patch.
+50. 
+51. IMPORTANT:
+52. - Only modify files necessary to fix the bug.
+53. - Do NOT refactor or change unrelated code.
+54. - Ensure ALL existing tests still pass.
+55.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx.**
+
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx
+
+<details>
+<summary>19 lines</summary>
+
+```
+__init__.py
+__version__.py
+_api.py
+_auth.py
+_client.py
+_config.py
+_content.py
+_decoders.py
+_exceptions.py
+_main.py
+_models.py
+_multipart.py
+_status_codes.py
+_transports
+_types.py
+_urlparse.py
+_urls.py
+_utils.py
+py.typed
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `glob`
+
+****/_decoders.py**
+
+"**/_decoders.py" in httpx
+
+```
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_decoders.py
+```
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_decoders.py.**
+
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_decoders.py
+
+<details>
+<summary>394 lines</summary>
+
+```
+1. """
+2. Handlers for Content-Encoding.
+3. 
+4. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Encoding
+5. """
+6. 
+7. from __future__ import annotations
+8. 
+9. import codecs
+10. import io
+11. import typing
+12. import zlib
+13. 
+14. from ._exceptions import DecodingError
+15. 
+16. # Brotli support is optional
+17. try:
+18.     # The C bindings in `brotli` are recommended for CPython.
+19.     import brotli
+20. except ImportError:  # pragma: no cover
+21.     try:
+22.         # The CFFI bindings in `brotlicffi` are recommended for PyPy
+23.         # and other environments.
+24.         import brotlicffi as brotli
+25.     except ImportError:
+26.         brotli = None
+27. 
+28. 
+29. # Zstandard support is optional
+30. try:
+31.     import zstandard
+32. except ImportError:  # pragma: no cover
+33.     zstandard = None  # type: ignore
+34. 
+35. 
+36. class ContentDecoder:
+37.     def decode(self, data: bytes) -> bytes:
+38.         raise NotImplementedError()  # pragma: no cover
+39. 
+40.     def flush(self) -> bytes:
+41.         raise NotImplementedError()  # pragma: no cover
+42. 
+43. 
+44. class IdentityDecoder(ContentDecoder):
+45.     """
+46.     Handle unencoded data.
+47.     """
+48. 
+49.     def decode(self, data: bytes) -> bytes:
+50.         return data
+51. 
+52.     def flush(self) -> bytes:
+53.         return b""
+54. 
+55. 
+56. class DeflateDecoder(ContentDecoder):
+57.     """
+58.     Handle 'deflate' decoding.
+59. 
+60.     See: https://stackoverflow.com/questions/1838699
+61.     """
+62. 
+63.     def __init__(self) -> None:
+64.         self.first_attempt = True
+65.         self.decompressor = zlib.decompressobj()
+66. 
+67.     def decode(self, data: bytes) -> bytes:
+68.         was_first_attempt = self.first_attempt
+69.         self.first_attempt = False
+70.         try:
+71.             return self.decompressor.decompress(data)
+72.         except zlib.error as exc:
+73.             if was_first_attempt:
+74.                 self.decompressor = zlib.decompressobj(-zlib.MAX_WBITS)
+75.                 return self.decode(data)
+76.             raise DecodingError(str(exc)) from exc
+77. 
+78.     def flush(self) -> bytes:
+79.         try:
+80.             return self.decompressor.flush()
+81.         except zlib.error as exc:  # pragma: no cover
+82.             raise DecodingError(str(exc)) from exc
+83. 
+84. 
+85. class GZipDecoder(ContentDecoder):
+86.     """
+87.     Handle 'gzip' decoding.
+88. 
+89.     See: https://stackoverflow.com/questions/1838699
+90.     """
+91. 
+92.     def __init__(self) -> None:
+93.         self.decompressor = zlib.decompressobj(zlib.MAX_WBITS | 16)
+94. 
+95.     def decode(self, data: bytes) -> bytes:
+96.         try:
+97.             return self.decompressor.decompress(data)
+98.         except zlib.error as exc:
+99.             raise DecodingError(str(exc)) from exc
+100. 
+101.     def flush(self) -> bytes:
+102.         try:
+103.             return self.decompressor.flush()
+104.         except zlib.error as exc:  # pragma: no cover
+105.             raise DecodingError(str(exc)) from exc
+106. 
+107. 
+108. class BrotliDecoder(ContentDecoder):
+109.     """
+110.     Handle 'brotli' decoding.
+111. 
+112.     Requires `pip install brotlipy`. See: https://brotlipy.readthedocs.io/
+113.         or   `pip install brotli`. See https://github.com/google/brotli
+114.     Supports both 'brotlipy' and 'Brotli' packages since they share an import
+115.     name. The top branches are for 'brotlipy' and bottom branches for 'Brotli'
+116.     """
+117. 
+118.     def __init__(self) -> None:
+119.         if brotli is None:  # pragma: no cover
+120.             raise ImportError(
+121.                 "Using 'BrotliDecoder', but neither of the 'brotlicffi' or 'brotli' "
+122.                 "packages have been installed. "
+123.                 "Make sure to install httpx using `pip install httpx[brotli]`."
+124.             ) from None
+125. 
+126.         self.decompressor = brotli.Decompressor()
+127.         self.seen_data = False
+128.         self._decompress: typing.Callable[[bytes], bytes]
+129.         if hasattr(self.decompressor, "decompress"):
+130.             # The 'brotlicffi' package.
+131.             self._decompress = self.decompressor.decompress  # pragma: no cover
+132.         else:
+133.             # The 'brotli' package.
+134.             self._decompress = self.decompressor.process  # pragma: no cover
+135. 
+136.     def decode(self, data: bytes) -> bytes:
+137.         if not data:
+138.             return b""
+139.         self.seen_data = True
+140.         try:
+141.             return self._decompress(data)
+142.         except brotli.error as exc:
+143.             raise DecodingError(str(exc)) from exc
+144. 
+145.     def flush(self) -> bytes:
+146.         if not self.seen_data:
+147.             return b""
+148.         try:
+149.             if hasattr(self.decompressor, "finish"):
+150.                 # Only available in the 'brotlicffi' package.
+151. 
+152.                 # As the decompressor decompresses eagerly, this
+153.                 # will never actually emit any data. However, it will potentially throw
+154.                 # errors if a truncated or damaged data stream has been used.
+155.                 self.decompressor.finish()  # pragma: no cover
+156.             return b""
+157.         except brotli.error as exc:  # pragma: no cover
+158.             raise DecodingError(str(exc)) from exc
+159. 
+160. 
+161. class ZStandardDecoder(ContentDecoder):
+162.     """
+163.     Handle 'zstd' RFC 8878 decoding.
+164. 
+165.     Requires `pip install zstandard`.
+166.     Can be installed as a dependency of httpx using `pip install httpx[zstd]`.
+167.     """
+168. 
+169.     # inspired by the ZstdDecoder implementation in urllib3
+170.     def __init__(self) -> None:
+171.         if zstandard is None:  # pragma: no cover
+172.             raise ImportError(
+173.                 "Using 'ZStandardDecoder', ..."
+174.                 "Make sure to install httpx using `pip install httpx[zstd]`."
+175.             ) from None
+176. 
+177.         self.decompressor = zstandard.ZstdDecompressor().decompressobj()
+178.         self.seen_data = False
+179. 
+180.     def decode(self, data: bytes) -> bytes:
+181.         assert zstandard is not None
+182.         self.seen_data = True
+183.         output = io.BytesIO()
+184.         try:
+185.             output.write(self.decompressor.decompress(data))
+186.             while self.decompressor.eof and self.decompressor.unused_data:
+187.                 unused_data = self.decompressor.unused_data
+188.                 self.decompressor = zstandard.ZstdDecompressor().decompressobj()
+189.                 output.write(self.decompressor.decompress(unused_data))
+190.         except zstandard.ZstdError as exc:
+191.             raise DecodingError(str(exc)) from exc
+192.         return output.getvalue()
+193. 
+194.     def flush(self) -> bytes:
+195.         if not self.seen_data:
+196.             return b""
+197.         ret = self.decompressor.flush()  # note: this is a no-op
+198.         if not self.decompressor.eof:
+199.             raise DecodingError("Zstandard data is incomplete")  # pragma: no cover
+200.         return bytes(ret)
+201. 
+202. 
+203. class MultiDecoder(ContentDecoder):
+204.     """
+205.     Handle the case where multiple encodings have been applied.
+206.     """
+207. 
+208.     def __init__(self, children: typing.Sequence[ContentDecoder]) -> None:
+209.         """
+210.         'children' should be a sequence of decoders in the order in which
+211.         each was applied.
+212.         """
+213.         # Note that we reverse the order for decoding.
+214.         self.children = list(reversed(children))
+215. 
+216.     def decode(self, data: bytes) -> bytes:
+217.         for child in self.children:
+218.             data = child.decode(data)
+219.         return data
+220. 
+221.     def flush(self) -> bytes:
+222.         data = b""
+223.         for child in self.children:
+224.             data = child.decode(data) + child.flush()
+225.         return data
+226. 
+227. 
+228. class ByteChunker:
+229.     """
+230.     Handles returning byte content in fixed-size chunks.
+231.     """
+232. 
+233.     def __init__(self, chunk_size: int | None = None) -> None:
+234.         self._buffer = io.BytesIO()
+235.         self._chunk_size = chunk_size
+236. 
+237.     def decode(self, content: bytes) -> list[bytes]:
+238.         if self._chunk_size is None:
+239.             return [content] if content else []
+240. 
+241.         self._buffer.write(content)
+242.         if self._buffer.tell() >= self._chunk_size:
+243.             value = self._buffer.getvalue()
+244.             chunks = [
+245.                 value[i : i + self._chunk_size]
+246.                 for i in range(0, len(value), self._chunk_size)
+247.             ]
+248.             if len(chunks[-1]) == self._chunk_size:
+249.                 self._buffer.seek(0)
+250.                 self._buffer.truncate()
+251.                 return chunks
+252.             else:
+253.                 self._buffer.seek(0)
+254.                 self._buffer.write(chunks[-1])
+255.                 self._buffer.truncate()
+256.                 return chunks[:-1]
+257.         else:
+258.             return []
+259. 
+260.     def flush(self) -> list[bytes]:
+261.         value = self._buffer.getvalue()
+262.         self._buffer.seek(0)
+263.         self._buffer.truncate()
+264.         return [value] if value else []
+265. 
+266. 
+267. class TextChunker:
+268.     """
+269.     Handles returning text content in fixed-size chunks.
+270.     """
+271. 
+272.     def __init__(self, chunk_size: int | None = None) -> None:
+273.         self._buffer = io.StringIO()
+274.         self._chunk_size = chunk_size
+275. 
+276.     def decode(self, content: str) -> list[str]:
+277.         if self._chunk_size is None:
+278.             return [content] if content else []
+279. 
+280.         self._buffer.write(content)
+281.         if self._buffer.tell() >= self._chunk_size:
+282.             value = self._buffer.getvalue()
+283.             chunks = [
+284.                 value[i : i + self._chunk_size]
+285.                 for i in range(0, len(value), self._chunk_size)
+286.             ]
+287.             if len(chunks[-1]) == self._chunk_size:
+288.                 self._buffer.seek(0)
+289.                 self._buffer.truncate()
+290.                 return chunks
+291.             else:
+292.                 self._buffer.seek(0)
+293.                 self._buffer.write(chunks[-1])
+294.                 self._buffer.truncate()
+295.                 return chunks[:-1]
+296.         else:
+297.             return []
+298. 
+299.     def flush(self) -> list[str]:
+300.         value = self._buffer.getvalue()
+301.         self._buffer.seek(0)
+302.         self._buffer.truncate()
+303.         return [value] if value else []
+304. 
+305. 
+306. class TextDecoder:
+307.     """
+308.     Handles incrementally decoding bytes into text
+309.     """
+310. 
+311.     def __init__(self, encoding: str = "utf-8") -> None:
+312.         self.decoder = codecs.getincrementaldecoder(encoding)(errors="replace")
+313. 
+314.     def decode(self, data: bytes) -> str:
+315.         return self.decoder.decode(data)
+316. 
+317.     def flush(self) -> str:
+318.         return self.decoder.decode(b"", True)
+319. 
+320. 
+321. class LineDecoder:
+322.     """
+323.     Handles incrementally reading lines from text.
+324. 
+325.     Has the same behaviour as the stdllib splitlines,
+326.     but handling the input iteratively.
+327.     """
+328. 
+329.     def __init__(self) -> None:
+330.         self.buffer: list[str] = []
+331.         self.trailing_cr: bool = False
+332. 
+333.     def decode(self, text: str) -> list[str]:
+334.         # See https://docs.python.org/3/library/stdtypes.html#str.splitlines
+335.         NEWLINE_CHARS = "\n\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029"
+336. 
+337.         # We always push a trailing `\r` into the next decode iteration.
+338.         if self.trailing_cr:
+339.             text = "\r" + text
+340.             self.trailing_cr = False
+341.         if text.endswith("\r"):
+342.             self.trailing_cr = True
+343.             text = text[:-1]
+344. 
+345.         if not text:
+346.             # NOTE: the edge case input of empty text doesn't occur in practice,
+347.             # because other httpx internals filter out this value
+348.             return []  # pragma: no cover
+349. 
+350.         trailing_newline = text[-1] in NEWLINE_CHARS
+351.         lines = text.splitlines()
+352. 
+353.         if len(lines) == 1 and not trailing_newline:
+354.             # No new lines, buffer the input and continue.
+355.             self.buffer.append(lines[0])
+356.             return []
+357. 
+358.         if self.buffer:
+359.             # Include any existing buffer in the first portion of the
+360.             # splitlines result.
+361.             lines = ["".join(self.buffer) + lines[0]] + lines[1:]
+362.             self.buffer = []
+363. 
+364.         if not trailing_newline:
+365.             # If the last segment of splitlines is not newline terminated,
+366.             # then drop it from our output and start a new buffer.
+367.             self.buffer = [lines.pop()]
+368. 
+369.         return lines
+370. 
+371.     def flush(self) -> list[str]:
+372.         if not self.buffer and not self.trailing_cr:
+373.             return []
+374. 
+375.         lines = ["".join(self.buffer)]
+376.         self.buffer = []
+377.         self.trailing_cr = False
+378.         return lines
+379. 
+380. 
+381. SUPPORTED_DECODERS = {
+382.     "identity": IdentityDecoder,
+383.     "gzip": GZipDecoder,
+384.     "deflate": DeflateDecoder,
+385.     "br": BrotliDecoder,
+386.     "zstd": ZStandardDecoder,
+387. }
+388. 
+389. 
+390. if brotli is None:
+391.     SUPPORTED_DECODERS.pop("br")  # pragma: no cover
+392. if zstandard is None:
+393.     SUPPORTED_DECODERS.pop("zstd")  # pragma: no cover
+394.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 18s</sub>
+
+### ✅ `grep`
+
+**SUPPORTED_DECODERS|get_content_decoder|content_encoding|Content-Encoding**
+
+"SUPPORTED_DECODERS|get_content_decoder|content_encoding|Content-Encoding" (httpx)
+
+<details>
+<summary>15 matches</summary>
+
+```
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py:15:    SUPPORTED_DECODERS,
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py:700:    def _get_content_decoder(self) -> ContentDecoder:
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py:703:        content, depending on the Content-Encoding used in the response.
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py:711:                    decoder_cls = SUPPORTED_DECODERS[value]
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py:713:                    supported = ", ".join(sorted(SUPPORTED_DECODERS.keys()))
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py:715:                        f"Unsupported Content-Encoding: {value!r}. "
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py:899:            decoder = self._get_content_decoder()
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py:1001:            decoder = self._get_content_decoder()
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_client.py:23:from ._decoders import SUPPORTED_DECODERS
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_client.py:122:    [key for key in SUPPORTED_DECODERS.keys() if key != "identity"]
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_decoders.py:2:Handlers for Content-Encoding.
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_decoders.py:4:See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Encoding
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_decoders.py:381:SUPPORTED_DECODERS = {
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_decoders.py:391:    SUPPORTED_DECODERS.pop("br")  # pragma: no cover
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_decoders.py:393:    SUPPORTED_DECODERS.pop("zstd")  # pragma: no cover
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 22s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py.**
+
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py (lines 695-730)
+
+<details>
+<summary>36 lines</summary>
+
+```
+695.         if content_type is None:
+696.             return None
+697. 
+698.         return _parse_content_type_charset(content_type)
+699. 
+700.     def _get_content_decoder(self) -> ContentDecoder:
+701.         """
+702.         Returns a decoder instance which can be used to decode the raw byte
+703.         content, depending on the Content-Encoding used in the response.
+704.         """
+705.         if not hasattr(self, "_decoder"):
+706.             decoders: list[ContentDecoder] = []
+707.             values = self.headers.get_list("content-encoding", split_commas=True)
+708.             for value in values:
+709.                 value = value.strip().lower()
+710.                 try:
+711.                     decoder_cls = SUPPORTED_DECODERS[value]
+712.                 except KeyError:
+713.                     supported = ", ".join(sorted(SUPPORTED_DECODERS.keys()))
+714.                     raise DecodingError(
+715.                         f"Unsupported Content-Encoding: {value!r}. "
+716.                         f"Supported encodings are: {supported}"
+717.                     )
+718.                 decoders.append(decoder_cls())
+719. 
+720.             if len(decoders) == 1:
+721.                 self._decoder = decoders[0]
+722.             elif len(decoders) > 1:
+723.                 self._decoder = MultiDecoder(children=decoders)
+724.             else:
+725.                 self._decoder = IdentityDecoder()
+726. 
+727.         return self._decoder
+728. 
+729.     @property
+730.     def is_informational(self) -> bool:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### 💬 Copilot
+
+Found the bug. The `_get_content_decoder` method raises a `DecodingError` when it encounters an unknown content encoding, instead of falling back to `IdentityDecoder` (pass-through). The fix is to use `IdentityDecoder` for unsupported encodings.
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py.**
+
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py
+
+```
+File /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### 💬 Copilot
+
+Now let me verify the `IdentityDecoder` is imported in `_models.py`:
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `grep`
+
+**^from \._decoders|^import**
+
+"^from \._decoders|^import" (httpx/_models.py)
+
+<details>
+<summary>8 matches</summary>
+
+```
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py:3:import codecs
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py:4:import datetime
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py:5:import email.message
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py:6:import json as jsonlib
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py:7:import re
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py:8:import typing
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py:9:import urllib.request
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py:14:from ._decoders import (
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 35s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py.**
+
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_models.py (lines 14-25)
+
+<details>
+<summary>12 lines</summary>
+
+```
+14. from ._decoders import (
+15.     SUPPORTED_DECODERS,
+16.     ByteChunker,
+17.     ContentDecoder,
+18.     IdentityDecoder,
+19.     LineDecoder,
+20.     MultiDecoder,
+21.     TextChunker,
+22.     TextDecoder,
+23. )
+24. from ._exceptions import (
+25.     CookieConflict,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### 💬 Copilot
+
+`IdentityDecoder` is already imported. Now let's run the tests:
+
+---
+
+<sub>⏱️ 43s</sub>
+
+### ✅ `bash`
+
+**Run the specified tests**
+
+$ docker exec bugbash-e54cde14 bash -c "cd /repo && python3 -m pytest tests/test_decoders.py::test_invalid_content_encoding_header tests/test_timeouts.py::test_write_timeout[trio] -xvs 2>&1"
+
+<details>
+<summary>119 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 2 items
+
+tests/test_decoders.py::test_invalid_content_encoding_header PASSED
+tests/test_timeouts.py::test_write_timeout[trio] INFO:     Started server process [13]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:37396 - "PUT /slow_response HTTP/1.1" 200 OK
+FAILEDINFO:     Shutting down
+INFO:     Waiting for connections to close. (CTRL+C to force quit)
+INFO:     Finished server process [13]
+
+
+=================================== FAILURES ===================================
+___________________________ test_write_timeout[trio] ___________________________
+
+agen = <async_generator object ByteStream.__aiter__ at 0x7a9596044b80>
+
+    @_core.enable_ki_protection
+    def finalizer(agen: AsyncGeneratorType[object, NoReturn]) -> None:
+        try:
+            self.foreign.remove(id(agen))
+        except KeyError:
+            is_ours = True
+        else:
+            is_ours = False
+    
+        agen_name = name_asyncgen(agen)
+        if is_ours:
+            runner.entry_queue.run_sync_soon(
+                finalize_in_trio_context,
+                agen,
+                agen_name,
+            )
+    
+            # Do this last, because it might raise an exception
+            # depending on the user's warnings filter. (That
+            # exception will be printed to the terminal and
+            # ignored, since we're running in GC context.)
+>           warnings.warn(
+                f"Async generator {agen_name!r} was garbage collected before it "
+                "had been exhausted. Surround its use in 'async with "
+                "aclosing(...):' to ensure that it gets cleaned up as soon as "
+                "you're done using it.",
+                ResourceWarning,
+                stacklevel=2,
+                source=agen,
+            )
+E           ResourceWarning: Async generator 'httpx._content.ByteStream.__aiter__' was garbage collected before it had been exhausted. Surround its use in 'async with aclosing(...):' to ensure that it gets cleaned up as soon as you're done using it.
+
+/usr/local/lib/python3.9/site-packages/trio/_core/_asyncgens.py:122: ResourceWarning
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x7a959692ee50>
+when = 'call'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+
+/usr/local/lib/python3.9/site-packages/_pytest/runner.py:344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.9/site-packages/_pytest/runner.py:246: in <lambda>
+    lambda: runtest_hook(item=item, **kwds), when=when, reraise=reraise
+/usr/local/lib/python3.9/site-packages/pluggy/_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+/usr/local/lib/python3.9/site-packages/pluggy/_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+/usr/local/lib/python3.9/site-packages/_pytest/logging.py:850: in pytest_runtest_call
+    yield
+/usr/local/lib/python3.9/site-packages/_pytest/capture.py:900: in pytest_runtest_call
+    return (yield)
+/usr/local/lib/python3.9/site-packages/_pytest/skipping.py:263: in pytest_runtest_call
+    return (yield)
+/usr/local/lib/python3.9/site-packages/_pytest/unraisableexception.py:158: in pytest_runtest_call
+    collect_unraisable(item.config)
+/usr/local/lib/python3.9/site-packages/_pytest/unraisableexception.py:79: in collect_unraisable
+    raise errors[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = <_pytest.config.Config object at 0x7a9599096910>
+
+    def collect_unraisable(config: Config) -> None:
+        pop_unraisable = config.stash[unraisable_exceptions].pop
+        errors: list[pytest.PytestUnraisableExceptionWarning | RuntimeError] = []
+        meta = None
+        hook_error = None
+        try:
+            while True:
+                try:
+                    meta = pop_unraisable()
+                except IndexError:
+                    break
+    
+                if isinstance(meta, BaseException):
+                    hook_error = RuntimeError("Failed to process unraisable exception")
+                    hook_error.__cause__ = meta
+                    errors.append(hook_error)
+                    continue
+    
+                msg = meta.msg
+                try:
+>                   warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+E                   pytest.PytestUnraisableExceptionWarning: Exception ignored in: <async_generator object ByteStream.__aiter__ at 0x7a9596044b80>
+E                   Enable tracemalloc to get traceback where the object was allocated.
+E                   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+/usr/local/lib/python3.9/site-packages/_pytest/unraisableexception.py:67: PytestUnraisableExceptionWarning
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+========================= 1 failed, 1 passed in 1.20s ==========================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### 💬 Copilot
+
+Now let me look at the `ByteStream` class in `_content.py`:
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_content.py.**
+
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_content.py
+
+<details>
+<summary>241 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import inspect
+4. import warnings
+5. from json import dumps as json_dumps
+6. from typing import (
+7.     Any,
+8.     AsyncIterable,
+9.     AsyncIterator,
+10.     Iterable,
+11.     Iterator,
+12.     Mapping,
+13. )
+14. from urllib.parse import urlencode
+15. 
+16. from ._exceptions import StreamClosed, StreamConsumed
+17. from ._multipart import MultipartStream
+18. from ._types import (
+19.     AsyncByteStream,
+20.     RequestContent,
+21.     RequestData,
+22.     RequestFiles,
+23.     ResponseContent,
+24.     SyncByteStream,
+25. )
+26. from ._utils import peek_filelike_length, primitive_value_to_str
+27. 
+28. __all__ = ["ByteStream"]
+29. 
+30. 
+31. class ByteStream(AsyncByteStream, SyncByteStream):
+32.     def __init__(self, stream: bytes) -> None:
+33.         self._stream = stream
+34. 
+35.     def __iter__(self) -> Iterator[bytes]:
+36.         yield self._stream
+37. 
+38.     async def __aiter__(self) -> AsyncIterator[bytes]:
+39.         yield self._stream
+40. 
+41. 
+42. class IteratorByteStream(SyncByteStream):
+43.     CHUNK_SIZE = 65_536
+44. 
+45.     def __init__(self, stream: Iterable[bytes]) -> None:
+46.         self._stream = stream
+47.         self._is_stream_consumed = False
+48.         self._is_generator = inspect.isgenerator(stream)
+49. 
+50.     def __iter__(self) -> Iterator[bytes]:
+51.         if self._is_stream_consumed and self._is_generator:
+52.             raise StreamConsumed()
+53. 
+54.         self._is_stream_consumed = True
+55.         if hasattr(self._stream, "read"):
+56.             # File-like interfaces should use 'read' directly.
+57.             chunk = self._stream.read(self.CHUNK_SIZE)
+58.             while chunk:
+59.                 yield chunk
+60.                 chunk = self._stream.read(self.CHUNK_SIZE)
+61.         else:
+62.             # Otherwise iterate.
+63.             for part in self._stream:
+64.                 yield part
+65. 
+66. 
+67. class AsyncIteratorByteStream(AsyncByteStream):
+68.     CHUNK_SIZE = 65_536
+69. 
+70.     def __init__(self, stream: AsyncIterable[bytes]) -> None:
+71.         self._stream = stream
+72.         self._is_stream_consumed = False
+73.         self._is_generator = inspect.isasyncgen(stream)
+74. 
+75.     async def __aiter__(self) -> AsyncIterator[bytes]:
+76.         if self._is_stream_consumed and self._is_generator:
+77.             raise StreamConsumed()
+78. 
+79.         self._is_stream_consumed = True
+80.         if hasattr(self._stream, "aread"):
+81.             # File-like interfaces should use 'aread' directly.
+82.             chunk = await self._stream.aread(self.CHUNK_SIZE)
+83.             while chunk:
+84.                 yield chunk
+85.                 chunk = await self._stream.aread(self.CHUNK_SIZE)
+86.         else:
+87.             # Otherwise iterate.
+88.             async for part in self._stream:
+89.                 yield part
+90. 
+91. 
+92. class UnattachedStream(AsyncByteStream, SyncByteStream):
+93.     """
+94.     If a request or response is serialized using pickle, then it is no longer
+95.     attached to a stream for I/O purposes. Any stream operations should result
+96.     in `httpx.StreamClosed`.
+97.     """
+98. 
+99.     def __iter__(self) -> Iterator[bytes]:
+100.         raise StreamClosed()
+101. 
+102.     async def __aiter__(self) -> AsyncIterator[bytes]:
+103.         raise StreamClosed()
+104.         yield b""  # pragma: no cover
+105. 
+106. 
+107. def encode_content(
+108.     content: str | bytes | Iterable[bytes] | AsyncIterable[bytes],
+109. ) -> tuple[dict[str, str], SyncByteStream | AsyncByteStream]:
+110.     if isinstance(content, (bytes, str)):
+111.         body = content.encode("utf-8") if isinstance(content, str) else content
+112.         content_length = len(body)
+113.         headers = {"Content-Length": str(content_length)} if body else {}
+114.         return headers, ByteStream(body)
+115. 
+116.     elif isinstance(content, Iterable) and not isinstance(content, dict):
+117.         # `not isinstance(content, dict)` is a bit oddly specific, but it
+118.         # catches a case that's easy for users to make in error, and would
+119.         # otherwise pass through here, like any other bytes-iterable,
+120.         # because `dict` happens to be iterable. See issue #2491.
+121.         content_length_or_none = peek_filelike_length(content)
+122. 
+123.         if content_length_or_none is None:
+124.             headers = {"Transfer-Encoding": "chunked"}
+125.         else:
+126.             headers = {"Content-Length": str(content_length_or_none)}
+127.         return headers, IteratorByteStream(content)  # type: ignore
+128. 
+129.     elif isinstance(content, AsyncIterable):
+130.         headers = {"Transfer-Encoding": "chunked"}
+131.         return headers, AsyncIteratorByteStream(content)
+132. 
+133.     raise TypeError(f"Unexpected type for 'content', {type(content)!r}")
+134. 
+135. 
+136. def encode_urlencoded_data(
+137.     data: RequestData,
+138. ) -> tuple[dict[str, str], ByteStream]:
+139.     plain_data = []
+140.     for key, value in data.items():
+141.         if isinstance(value, (list, tuple)):
+142.             plain_data.extend([(key, primitive_value_to_str(item)) for item in value])
+143.         else:
+144.             plain_data.append((key, primitive_value_to_str(value)))
+145.     body = urlencode(plain_data, doseq=True).encode("utf-8")
+146.     content_length = str(len(body))
+147.     content_type = "application/x-www-form-urlencoded"
+148.     headers = {"Content-Length": content_length, "Content-Type": content_type}
+149.     return headers, ByteStream(body)
+150. 
+151. 
+152. def encode_multipart_data(
+153.     data: RequestData, files: RequestFiles, boundary: bytes | None
+154. ) -> tuple[dict[str, str], MultipartStream]:
+155.     multipart = MultipartStream(data=data, files=files, boundary=boundary)
+156.     headers = multipart.get_headers()
+157.     return headers, multipart
+158. 
+159. 
+160. def encode_text(text: str) -> tuple[dict[str, str], ByteStream]:
+161.     body = text.encode("utf-8")
+162.     content_length = str(len(body))
+163.     content_type = "text/plain; charset=utf-8"
+164.     headers = {"Content-Length": content_length, "Content-Type": content_type}
+165.     return headers, ByteStream(body)
+166. 
+167. 
+168. def encode_html(html: str) -> tuple[dict[str, str], ByteStream]:
+169.     body = html.encode("utf-8")
+170.     content_length = str(len(body))
+171.     content_type = "text/html; charset=utf-8"
+172.     headers = {"Content-Length": content_length, "Content-Type": content_type}
+173.     return headers, ByteStream(body)
+174. 
+175. 
+176. def encode_json(json: Any) -> tuple[dict[str, str], ByteStream]:
+177.     body = json_dumps(
+178.         json, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+179.     ).encode("utf-8")
+180.     content_length = str(len(body))
+181.     content_type = "application/json"
+182.     headers = {"Content-Length": content_length, "Content-Type": content_type}
+183.     return headers, ByteStream(body)
+184. 
+185. 
+186. def encode_request(
+187.     content: RequestContent | None = None,
+188.     data: RequestData | None = None,
+189.     files: RequestFiles | None = None,
+190.     json: Any | None = None,
+191.     boundary: bytes | None = None,
+192. ) -> tuple[dict[str, str], SyncByteStream | AsyncByteStream]:
+193.     """
+194.     Handles encoding the given `content`, `data`, `files`, and `json`,
+195.     returning a two-tuple of (<headers>, <stream>).
+196.     """
+197.     if data is not None and not isinstance(data, Mapping):
+198.         # We prefer to separate `content=<bytes|str|byte iterator|bytes aiterator>`
+199.         # for raw request content, and `data=<form data>` for url encoded or
+200.         # multipart form content.
+201.         #
+202.         # However for compat with requests, we *do* still support
+203.         # `data=<bytes...>` usages. We deal with that case here, treating it
+204.         # as if `content=<...>` had been supplied instead.
+205.         message = "Use 'content=<...>' to upload raw bytes/text content."
+206.         warnings.warn(message, DeprecationWarning, stacklevel=2)
+207.         return encode_content(data)
+208. 
+209.     if content is not None:
+210.         return encode_content(content)
+211.     elif files:
+212.         return encode_multipart_data(data or {}, files, boundary)
+213.     elif data:
+214.         return encode_urlencoded_data(data)
+215.     elif json is not None:
+216.         return encode_json(json)
+217. 
+218.     return {}, ByteStream(b"")
+219. 
+220. 
+221. def encode_response(
+222.     content: ResponseContent | None = None,
+223.     text: str | None = None,
+224.     html: str | None = None,
+225.     json: Any | None = None,
+226. ) -> tuple[dict[str, str], SyncByteStream | AsyncByteStream]:
+227.     """
+228.     Handles encoding the given `content`, returning a two-tuple of
+229.     (<headers>, <stream>).
+230.     """
+231.     if content is not None:
+232.         return encode_content(content)
+233.     elif text is not None:
+234.         return encode_text(text)
+235.     elif html is not None:
+236.         return encode_html(html)
+237.     elif json is not None:
+238.         return encode_json(json)
+239. 
+240.     return {}, ByteStream(b"")
+241.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 59s</sub>
+
+### 💬 Copilot
+
+Let me look at the transport code and test to understand the write timeout issue:
+
+---
+
+<sub>⏱️ 59s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports.**
+
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports
+
+<details>
+<summary>7 lines</summary>
+
+```
+__init__.py
+__pycache__
+asgi.py
+base.py
+default.py
+mock.py
+wsgi.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 8s</sub>
+
+### ✅ `grep`
+
+**__aiter__|aiter|async for|request_body|stream**
+
+"__aiter__|aiter|async for|request_body|stream" (httpx/_transports/default.py)
+
+<details>
+<summary>19 matches</summary>
+
+```
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:122:    def __init__(self, httpcore_stream: typing.Iterable[bytes]) -> None:
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:123:        self._httpcore_stream = httpcore_stream
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:127:            for part in self._httpcore_stream:
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:131:        if hasattr(self._httpcore_stream, "close"):
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:132:            self._httpcore_stream.close()
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:234:        assert isinstance(request.stream, SyncByteStream)
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:246:            content=request.stream,
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:252:        assert isinstance(resp.stream, typing.Iterable)
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:257:            stream=ResponseStream(resp.stream),
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:266:    def __init__(self, httpcore_stream: typing.AsyncIterable[bytes]) -> None:
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:267:        self._httpcore_stream = httpcore_stream
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:269:    async def __aiter__(self) -> typing.AsyncIterator[bytes]:
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:271:            async for part in self._httpcore_stream:
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:275:        if hasattr(self._httpcore_stream, "aclose"):
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:276:            await self._httpcore_stream.aclose()
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:378:        assert isinstance(request.stream, AsyncByteStream)
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:390:            content=request.stream,
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:396:        assert isinstance(resp.stream, typing.AsyncIterable)
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py:401:            stream=AsyncResponseStream(resp.stream),
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 13s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py.**
+
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_transports/default.py (lines 360-410)
+
+<details>
+<summary>48 lines</summary>
+
+```
+360. 
+361.     async def __aenter__(self: A) -> A:  # Use generics for subclass support.
+362.         await self._pool.__aenter__()
+363.         return self
+364. 
+365.     async def __aexit__(
+366.         self,
+367.         exc_type: type[BaseException] | None = None,
+368.         exc_value: BaseException | None = None,
+369.         traceback: TracebackType | None = None,
+370.     ) -> None:
+371.         with map_httpcore_exceptions():
+372.             await self._pool.__aexit__(exc_type, exc_value, traceback)
+373. 
+374.     async def handle_async_request(
+375.         self,
+376.         request: Request,
+377.     ) -> Response:
+378.         assert isinstance(request.stream, AsyncByteStream)
+379.         import httpcore
+380. 
+381.         req = httpcore.Request(
+382.             method=request.method,
+383.             url=httpcore.URL(
+384.                 scheme=request.url.raw_scheme,
+385.                 host=request.url.raw_host,
+386.                 port=request.url.port,
+387.                 target=request.url.raw_path,
+388.             ),
+389.             headers=request.headers.raw,
+390.             content=request.stream,
+391.             extensions=request.extensions,
+392.         )
+393.         with map_httpcore_exceptions():
+394.             resp = await self._pool.handle_async_request(req)
+395. 
+396.         assert isinstance(resp.stream, typing.AsyncIterable)
+397. 
+398.         return Response(
+399.             status_code=resp.status,
+400.             headers=resp.headers,
+401.             stream=AsyncResponseStream(resp.stream),
+402.             extensions=resp.extensions,
+403.         )
+404. 
+405.     async def aclose(self) -> None:
+406.         await self._pool.aclose()
+407.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 54s</sub>
+
+### 💬 Copilot
+
+Let me check the `AsyncByteStream` type and see if it has an `aclose` method:
+
+---
+
+<sub>⏱️ 1m 54s</sub>
+
+### ✅ `grep`
+
+**AsyncByteStream|SyncByteStream|aclose**
+
+"AsyncByteStream|SyncByteStream|aclose" (httpx/_types.py)
+
+```
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_types.py:89:__all__ = ["AsyncByteStream", "SyncByteStream"]
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_types.py:92:class SyncByteStream:
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_types.py:106:class AsyncByteStream:
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_types.py:113:    async def aclose(self) -> None:
+```
+
+
+---
+
+<sub>⏱️ 1m 58s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_types.py.**
+
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_types.py (lines 89-120)
+
+<details>
+<summary>27 lines</summary>
+
+```
+89. __all__ = ["AsyncByteStream", "SyncByteStream"]
+90. 
+91. 
+92. class SyncByteStream:
+93.     def __iter__(self) -> Iterator[bytes]:
+94.         raise NotImplementedError(
+95.             "The '__iter__' method must be implemented."
+96.         )  # pragma: no cover
+97.         yield b""  # pragma: no cover
+98. 
+99.     def close(self) -> None:
+100.         """
+101.         Subclasses can override this method to release any network resources
+102.         after a request/response cycle is complete.
+103.         """
+104. 
+105. 
+106. class AsyncByteStream:
+107.     async def __aiter__(self) -> AsyncIterator[bytes]:
+108.         raise NotImplementedError(
+109.             "The '__aiter__' method must be implemented."
+110.         )  # pragma: no cover
+111.         yield b""  # pragma: no cover
+112. 
+113.     async def aclose(self) -> None:
+114.         pass
+115.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 28s</sub>
+
+### 💬 Copilot
+
+The issue is that `ByteStream.__aiter__` creates an async generator object that gets GC'd without being closed when a write timeout occurs. The fix is to make `ByteStream` its own async iterator (no generator object):
+
+---
+
+<sub>⏱️ 2m 28s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_content.py.**
+
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_content.py (lines 1-45)
+
+<details>
+<summary>45 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import inspect
+4. import warnings
+5. from json import dumps as json_dumps
+6. from typing import (
+7.     Any,
+8.     AsyncIterable,
+9.     AsyncIterator,
+10.     Iterable,
+11.     Iterator,
+12.     Mapping,
+13. )
+14. from urllib.parse import urlencode
+15. 
+16. from ._exceptions import StreamClosed, StreamConsumed
+17. from ._multipart import MultipartStream
+18. from ._types import (
+19.     AsyncByteStream,
+20.     RequestContent,
+21.     RequestData,
+22.     RequestFiles,
+23.     ResponseContent,
+24.     SyncByteStream,
+25. )
+26. from ._utils import peek_filelike_length, primitive_value_to_str
+27. 
+28. __all__ = ["ByteStream"]
+29. 
+30. 
+31. class ByteStream(AsyncByteStream, SyncByteStream):
+32.     def __init__(self, stream: bytes) -> None:
+33.         self._stream = stream
+34. 
+35.     def __iter__(self) -> Iterator[bytes]:
+36.         yield self._stream
+37. 
+38.     async def __aiter__(self) -> AsyncIterator[bytes]:
+39.         yield self._stream
+40. 
+41. 
+42. class IteratorByteStream(SyncByteStream):
+43.     CHUNK_SIZE = 65_536
+44. 
+45.     def __init__(self, stream: Iterable[bytes]) -> None:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 32s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_content.py.**
+
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_content.py
+
+```
+File /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo/httpx/_content.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 2m 38s</sub>
+
+### ✅ `bash`
+
+**Run the specified tests**
+
+$ docker exec bugbash-e54cde14 bash -c "cd /repo && python3 -m pytest tests/test_decoders.py::test_invalid_content_encoding_header tests/test_timeouts.py::test_write_timeout[trio] -xvs 2>&1"
+
+<details>
+<summary>14 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 2 items
+
+tests/test_decoders.py::test_invalid_content_encoding_header PASSED
+tests/test_timeouts.py::test_write_timeout[trio] INFO:     Started server process [22]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+PASSEDINFO:     Shutting down
+INFO:     Finished server process [22]
+
+
+============================== 2 passed in 0.25s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 41s</sub>
+
+### 💬 Copilot
+
+Both tests pass. Let me also run the broader test suite to ensure nothing is broken:
+
+---
+
+<sub>⏱️ 2m 42s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-e54cde14 bash -c "cd /repo && python3 -m pytest tests/ -x --timeout=60 -q 2>&1 | tail -30"
+
+```
+ERROR: usage: __main__.py [options] [file_or_dir] [file_or_dir] [...]
+__main__.py: error: unrecognized arguments: --timeout=60
+  inifile: /repo/pyproject.toml
+  rootdir: /repo
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 2m 53s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-e54cde14 bash -c "cd /repo && python3 -m pytest tests/ -x -q 2>&1 | tail -30"
+
+<details>
+<summary>22 lines</summary>
+
+```
+........................................................................ [  5%]
+........................................................................ [ 10%]
+........................................................................ [ 15%]
+........................................................................ [ 20%]
+........................................................................ [ 25%]
+........................................................................ [ 30%]
+........................................................................ [ 35%]
+........................................................................ [ 40%]
+........................................................................ [ 45%]
+........................................................................ [ 50%]
+........................................................................ [ 55%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+........................................................................ [ 71%]
+........................................................................ [ 76%]
+........................................................................ [ 81%]
+........................................................................ [ 86%]
+........................................................................ [ 91%]
+........................................................................ [ 96%]
+..................................................                       [100%]
+1418 passed in 6.74s
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 56s</sub>
+
+### 💬 Copilot
+
+All 1418 tests pass. Let me show the final patch:
+
+---
+
+<sub>⏱️ 2m 56s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-sonnet-4.6_vrqbmq_f/repo && git diff
+
+<details>
+<summary>40 lines</summary>
+
+```diff
+diff --git a/httpx/_content.py b/httpx/_content.py
+index 6f479a0..3a32192 100644
+--- a/httpx/_content.py
++++ b/httpx/_content.py
+@@ -31,12 +31,20 @@ __all__ = ["ByteStream"]
+ class ByteStream(AsyncByteStream, SyncByteStream):
+     def __init__(self, stream: bytes) -> None:
+         self._stream = stream
++        self._aiter_exhausted = False
+ 
+     def __iter__(self) -> Iterator[bytes]:
+         yield self._stream
+ 
+-    async def __aiter__(self) -> AsyncIterator[bytes]:
+-        yield self._stream
++    def __aiter__(self) -> AsyncIterator[bytes]:
++        self._aiter_exhausted = False
++        return self
++
++    async def __anext__(self) -> bytes:
++        if self._aiter_exhausted:
++            raise StopAsyncIteration
++        self._aiter_exhausted = True
++        return self._stream
+ 
+ 
+ class IteratorByteStream(SyncByteStream):
+diff --git a/httpx/_models.py b/httpx/_models.py
+index 3a5e764..34b7002 100644
+--- a/httpx/_models.py
++++ b/httpx/_models.py
+@@ -710,11 +710,7 @@ class Response:
+                 try:
+                     decoder_cls = SUPPORTED_DECODERS[value]
+                 except KeyError:
+-                    supported = ", ".join(sorted(SUPPORTED_DECODERS.keys()))
+-                    raise DecodingError(
+-                        f"Unsupported Content-Encoding: {value!r}. "
+-                        f"Supported encodings are: {supported}"
+-                    )
++                    decoder_cls = IdentityDecoder
+                 decoders.append(decoder_cls())
+ 
+             if len(decoders) == 1:
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 7s</sub>
+
+### 💬 Copilot
+
+Two fixes applied:
+
+1. **`httpx/_models.py`** — `_get_content_decoder` now falls back to `IdentityDecoder` (pass-through) for unknown `Content-Encoding` values instead of raising a `DecodingError`. This restores the old behavior: unknown/proprietary encodings return raw bytes.
+
+2. **`httpx/_content.py`** — `ByteStream.__aiter__` was an async generator function (using `yield`), which creates an async generator object that trio tracks. When a write timeout interrupted iteration, that object was GC'd without being closed, triggering a `ResourceWarning`. The fix makes `ByteStream` its own async iterator via `__aiter__` returning `self` and `__anext__` implementing the single-item protocol — no async generator object is created, so there's nothing for trio to complain about.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

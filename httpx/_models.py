@@ -710,11 +710,7 @@ class Response:
                 try:
                     decoder_cls = SUPPORTED_DECODERS[value]
                 except KeyError:
-                    supported = ", ".join(sorted(SUPPORTED_DECODERS.keys()))
-                    raise DecodingError(
-                        f"Unsupported Content-Encoding: {value!r}. "
-                        f"Supported encodings are: {supported}"
-                    )
+                    decoder_cls = IdentityDecoder
                 decoders.append(decoder_cls())
 
             if len(decoders) == 1:
