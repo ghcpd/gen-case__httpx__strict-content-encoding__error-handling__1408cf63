@@ -1,0 +1,54 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: encode/httpx
+- Local repo: /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_gpt-5.4_do69w51s/repo  (read & edit files here)
+- Docker container: bugbash-e94b1363  (test here, repo mounted at /repo)
+
+## Problem Statement
+**Something broke with response handling after upgrading httpx — content from responses with unusual encodings now crashes**
+
+Hi, I just upgraded httpx to the latest version and my application is now crashing when it reads certain API responses. Previously everything was working fine — the response body would come through as raw bytes if the server sent some unusual or proprietary compression header. Now instead of just giving me the content, it throws some kind of decoding error and my whole request pipeline blows up.
+
+The server I'm talking to sometimes sends responses with a custom or nonstandard compression scheme in the response headers. I don't control that server. Before the upgrade, httpx just gracefully handled this and gave me back the raw bytes, which was perfectly fine for my use case. Now it seems like the library is being way too strict about what it accepts.
+
+I'm running Python 3.9 on Ubuntu, httpx installed via pip. I initially thought maybe it was a zlib or brotli dependency version issue since those are the common decompression backends, but I verified all my compression libraries are up to date. I also tried downgrading brotli and that didn't help either. Maybe something changed with how chardet or charset detection interacts with the response processing? Not sure.
+
+The error message mentions something about unsupported encoding and lists the ones it knows about. But the thing is, I don't care if it can't decompress it — I just want the raw bytes like before. This is a regression because the old behavior was to silently pass through content it didn't know how to decompress, which is the correct thing to do when dealing with servers you can't control.
+
+This is blocking our deployment — we have several microservices that talk to legacy backends that send nonstandard encoding headers, and they're all failing now. Would really appreciate a fix or at least a workaround.
+
+Environment:
+- Python 3.9.18
+- Ubuntu 22.04
+- httpx latest from pip
+- Also seeing some unrelated async generator warnings in our test suite with trio, not sure if that's connected
+
+## Setup (if needed)
+```bash
+docker exec bugbash-e94b1363 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_gpt-5.4_do69w51s/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-e94b1363 bash -c "cd /repo && python3 -m pytest tests/test_decoders.py::test_invalid_content_encoding_header tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_gpt-5.4_do69w51s/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_gpt-5.4_do69w51s/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-e94b1363 bash -c "cd /repo && python3 -m pytest tests/test_decoders.py::test_invalid_content_encoding_header tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_gpt-5.4_do69w51s/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.

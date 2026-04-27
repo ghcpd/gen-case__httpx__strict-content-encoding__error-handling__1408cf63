@@ -1750,7 +1750,11 @@ class AsyncClient(BaseClient):
             )
 
         with request_context(request=request):
-            response = await transport.handle_async_request(request)
+            try:
+                response = await transport.handle_async_request(request)
+            except BaseException as exc:
+                await request.stream.aclose()
+                raise exc
 
         assert isinstance(response.stream, AsyncByteStream)
         response.request = request
