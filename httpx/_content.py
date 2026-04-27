@@ -31,12 +31,20 @@ __all__ = ["ByteStream"]
 class ByteStream(AsyncByteStream, SyncByteStream):
     def __init__(self, stream: bytes) -> None:
         self._stream = stream
+        self._aiter_exhausted = False
 
     def __iter__(self) -> Iterator[bytes]:
         yield self._stream
 
-    async def __aiter__(self) -> AsyncIterator[bytes]:
-        yield self._stream
+    def __aiter__(self) -> AsyncIterator[bytes]:
+        self._aiter_exhausted = False
+        return self
+
+    async def __anext__(self) -> bytes:
+        if self._aiter_exhausted:
+            raise StopAsyncIteration
+        self._aiter_exhausted = True
+        return self._stream
 
 
 class IteratorByteStream(SyncByteStream):
