@@ -707,15 +707,9 @@ class Response:
             values = self.headers.get_list("content-encoding", split_commas=True)
             for value in values:
                 value = value.strip().lower()
-                try:
-                    decoder_cls = SUPPORTED_DECODERS[value]
-                except KeyError:
-                    supported = ", ".join(sorted(SUPPORTED_DECODERS.keys()))
-                    raise DecodingError(
-                        f"Unsupported Content-Encoding: {value!r}. "
-                        f"Supported encodings are: {supported}"
-                    )
-                decoders.append(decoder_cls())
+                decoder_cls = SUPPORTED_DECODERS.get(value)
+                if decoder_cls is not None:
+                    decoders.append(decoder_cls())
 
             if len(decoders) == 1:
                 self._decoder = decoders[0]

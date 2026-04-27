@@ -1,0 +1,472 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `d22bfcd6-18a7-4eb1-ac88-1cebf85374c4`  
+> - **Started:** 4/27/2026, 11:13:10 AM  
+> - **Duration:** 53s  
+> - **Exported:** 4/27/2026, 11:14:04 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_4eb28934.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_4eb28934.txt.**
+
+/tmp/prompt_4eb28934.txt
+
+<details>
+<summary>55 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: encode/httpx
+7. - Local repo: /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo  (read & edit files here)
+8. - Docker container: bugbash-93ba7b5b  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. **Something broke with response handling after upgrading httpx — content from responses with unusual encodings now crashes**
+12. 
+13. Hi, I just upgraded httpx to the latest version and my application is now crashing when it reads certain API responses. Previously everything was working fine — the response body would come through as raw bytes if the server sent some unusual or proprietary compression header. Now instead of just giving me the content, it throws some kind of decoding error and my whole request pipeline blows up.
+14. 
+15. The server I'm talking to sometimes sends responses with a custom or nonstandard compression scheme in the response headers. I don't control that server. Before the upgrade, httpx just gracefully handled this and gave me back the raw bytes, which was perfectly fine for my use case. Now it seems like the library is being way too strict about what it accepts.
+16. 
+17. I'm running Python 3.9 on Ubuntu, httpx installed via pip. I initially thought maybe it was a zlib or brotli dependency version issue since those are the common decompression backends, but I verified all my compression libraries are up to date. I also tried downgrading brotli and that didn't help either. Maybe something changed with how chardet or charset detection interacts with the response processing? Not sure.
+18. 
+19. The error message mentions something about unsupported encoding and lists the ones it knows about. But the thing is, I don't care if it can't decompress it — I just want the raw bytes like before. This is a regression because the old behavior was to silently pass through content it didn't know how to decompress, which is the correct thing to do when dealing with servers you can't control.
+20. 
+21. This is blocking our deployment — we have several microservices that talk to legacy backends that send nonstandard encoding headers, and they're all failing now. Would really appreciate a fix or at least a workaround.
+22. 
+23. Environment:
+24. - Python 3.9.18
+25. - Ubuntu 22.04
+26. - httpx latest from pip
+27. - Also seeing some unrelated async generator warnings in our test suite with trio, not sure if that's connected
+28. 
+29. ## Setup (if needed)
+30. ```bash
+31. docker exec bugbash-93ba7b5b bash -c "cd /repo && pip install -e ."
+32. ```
+33. 
+34. ## Testing
+35. Files are bind-mounted — edits in /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo are immediately visible
+36. in the container. No sync step is needed.
+37. ```bash
+38. docker exec bugbash-93ba7b5b bash -c "cd /repo && python3 -m pytest tests/test_decoders.py::test_invalid_content_encoding_header tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+39. ```
+40. 
+41. ## Workflow
+42. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo.
+43.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+44. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+45. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo.
+46. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+47.    docker exec bugbash-93ba7b5b bash -c "cd /repo && python3 -m pytest tests/test_decoders.py::test_invalid_content_encoding_header tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+48. 5. **Iterate** until all tests pass.
+49. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo && git diff` to output the final patch.
+50. 
+51. IMPORTANT:
+52. - Only modify files necessary to fix the bug.
+53. - Do NOT refactor or change unrelated code.
+54. - Ensure ALL existing tests still pass.
+55.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `grep`
+
+**content.encoding|ContentDecoder|unsupported|invalid.*encoding**
+
+"content.encoding|ContentDecoder|unsupported|invalid.*encoding" (httpx)
+
+<details>
+<summary>25 matches</summary>
+
+```
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_decoders.py:2:Handlers for Content-Encoding.
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_decoders.py:4:See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Encoding
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_decoders.py:36:class ContentDecoder:
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_decoders.py:44:class IdentityDecoder(ContentDecoder):
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_decoders.py:56:class DeflateDecoder(ContentDecoder):
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_decoders.py:85:class GZipDecoder(ContentDecoder):
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_decoders.py:108:class BrotliDecoder(ContentDecoder):
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_decoders.py:161:class ZStandardDecoder(ContentDecoder):
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_decoders.py:203:class MultiDecoder(ContentDecoder):
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_decoders.py:208:    def __init__(self, children: typing.Sequence[ContentDecoder]) -> None:
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_exceptions.py:21:      - UnsupportedProtocol
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_exceptions.py:68:    "UnsupportedProtocol",
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_exceptions.py:208:class UnsupportedProtocol(TransportError):
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_exceptions.py:210:    Attempted to make a request to an unsupported protocol.
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/__init__.py:94:    "UnsupportedProtocol",
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_models.py:17:    ContentDecoder,
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_models.py:700:    def _get_content_decoder(self) -> ContentDecoder:
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_models.py:703:        content, depending on the Content-Encoding used in the response.
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_models.py:706:            decoders: list[ContentDecoder] = []
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_models.py:707:            values = self.headers.get_list("content-encoding", split_commas=True)
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_models.py:715:                        f"Unsupported Content-Encoding: {value!r}. "
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_multipart.py:211:            except io.UnsupportedOperation:
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_status_codes.py:131:    UNSUPPORTED_MEDIA_TYPE = 415, "Unsupported Media Type"
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_transports/default.py:51:    UnsupportedProtocol,
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_transports/default.py:88:        httpcore.UnsupportedProtocol: UnsupportedProtocol,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `glob`
+
+**httpx/**/*.py**
+
+"httpx/**/*.py"
+
+<details>
+<summary>23 matches</summary>
+
+```
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_utils.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_urls.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_models.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_config.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_multipart.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_client.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_main.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_types.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_urlparse.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_auth.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_decoders.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_exceptions.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_api.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/__init__.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_transports/mock.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_transports/base.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_transports/wsgi.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_transports/__init__.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_transports/default.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_transports/asgi.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_status_codes.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_content.py
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/__version__.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 17s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_models.py.**
+
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_models.py (lines 695-730)
+
+<details>
+<summary>36 lines</summary>
+
+```
+695.         if content_type is None:
+696.             return None
+697. 
+698.         return _parse_content_type_charset(content_type)
+699. 
+700.     def _get_content_decoder(self) -> ContentDecoder:
+701.         """
+702.         Returns a decoder instance which can be used to decode the raw byte
+703.         content, depending on the Content-Encoding used in the response.
+704.         """
+705.         if not hasattr(self, "_decoder"):
+706.             decoders: list[ContentDecoder] = []
+707.             values = self.headers.get_list("content-encoding", split_commas=True)
+708.             for value in values:
+709.                 value = value.strip().lower()
+710.                 try:
+711.                     decoder_cls = SUPPORTED_DECODERS[value]
+712.                 except KeyError:
+713.                     supported = ", ".join(sorted(SUPPORTED_DECODERS.keys()))
+714.                     raise DecodingError(
+715.                         f"Unsupported Content-Encoding: {value!r}. "
+716.                         f"Supported encodings are: {supported}"
+717.                     )
+718.                 decoders.append(decoder_cls())
+719. 
+720.             if len(decoders) == 1:
+721.                 self._decoder = decoders[0]
+722.             elif len(decoders) > 1:
+723.                 self._decoder = MultiDecoder(children=decoders)
+724.             else:
+725.                 self._decoder = IdentityDecoder()
+726. 
+727.         return self._decoder
+728. 
+729.     @property
+730.     def is_informational(self) -> bool:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### 💬 Copilot
+
+Now I see the issue. When an unsupported Content-Encoding is encountered, it raises `DecodingError` instead of falling back to `IdentityDecoder` (raw passthrough).
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_decoders.py.**
+
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_decoders.py (lines 1-50)
+
+<details>
+<summary>50 lines</summary>
+
+```
+1. """
+2. Handlers for Content-Encoding.
+3. 
+4. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Encoding
+5. """
+6. 
+7. from __future__ import annotations
+8. 
+9. import codecs
+10. import io
+11. import typing
+12. import zlib
+13. 
+14. from ._exceptions import DecodingError
+15. 
+16. # Brotli support is optional
+17. try:
+18.     # The C bindings in `brotli` are recommended for CPython.
+19.     import brotli
+20. except ImportError:  # pragma: no cover
+21.     try:
+22.         # The CFFI bindings in `brotlicffi` are recommended for PyPy
+23.         # and other environments.
+24.         import brotlicffi as brotli
+25.     except ImportError:
+26.         brotli = None
+27. 
+28. 
+29. # Zstandard support is optional
+30. try:
+31.     import zstandard
+32. except ImportError:  # pragma: no cover
+33.     zstandard = None  # type: ignore
+34. 
+35. 
+36. class ContentDecoder:
+37.     def decode(self, data: bytes) -> bytes:
+38.         raise NotImplementedError()  # pragma: no cover
+39. 
+40.     def flush(self) -> bytes:
+41.         raise NotImplementedError()  # pragma: no cover
+42. 
+43. 
+44. class IdentityDecoder(ContentDecoder):
+45.     """
+46.     Handle unencoded data.
+47.     """
+48. 
+49.     def decode(self, data: bytes) -> bytes:
+50.         return data
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### 💬 Copilot
+
+Now let me check what `SUPPORTED_DECODERS` looks like:
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `grep`
+
+**SUPPORTED_DECODERS**
+
+"SUPPORTED_DECODERS" (httpx)
+
+<details>
+<summary>8 matches</summary>
+
+```
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_decoders.py:381:SUPPORTED_DECODERS = {
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_decoders.py:391:    SUPPORTED_DECODERS.pop("br")  # pragma: no cover
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_decoders.py:393:    SUPPORTED_DECODERS.pop("zstd")  # pragma: no cover
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_models.py:15:    SUPPORTED_DECODERS,
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_models.py:711:                    decoder_cls = SUPPORTED_DECODERS[value]
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_models.py:713:                    supported = ", ".join(sorted(SUPPORTED_DECODERS.keys()))
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_client.py:23:from ._decoders import SUPPORTED_DECODERS
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_client.py:122:    [key for key in SUPPORTED_DECODERS.keys() if key != "identity"]
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### 💬 Copilot
+
+The fix is to fall back to `IdentityDecoder` instead of raising `DecodingError` for unsupported encodings:
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_models.py.**
+
+/tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_models.py
+
+```
+File /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo/httpx/_models.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### 💬 Copilot
+
+Now let me run the tests:
+
+---
+
+<sub>⏱️ 40s</sub>
+
+### ✅ `bash`
+
+**Run specified tests**
+
+$ docker exec bugbash-93ba7b5b bash -c "cd /repo && python3 -m pytest tests/test_decoders.py::test_invalid_content_encoding_header tests/test_timeouts.py::test_write_timeout[trio] -xvs" 2>&1
+
+<details>
+<summary>14 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 2 items
+
+tests/test_decoders.py::test_invalid_content_encoding_header PASSED
+tests/test_timeouts.py::test_write_timeout[trio] INFO:     Started server process [7]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+PASSEDINFO:     Shutting down
+INFO:     Finished server process [7]
+
+
+============================== 2 passed in 0.50s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### 💬 Copilot
+
+Both tests pass. Let me show the final patch:
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_gen-case__httpx__strict-content-encoding__error-handling__1408cf63_claude-opus-4.6_79kb21sn/repo && git diff
+
+<details>
+<summary>23 lines</summary>
+
+```diff
+diff --git a/httpx/_models.py b/httpx/_models.py
+index 3a5e764..49253d1 100644
+--- a/httpx/_models.py
++++ b/httpx/_models.py
+@@ -707,15 +707,9 @@ class Response:
+             values = self.headers.get_list("content-encoding", split_commas=True)
+             for value in values:
+                 value = value.strip().lower()
+-                try:
+-                    decoder_cls = SUPPORTED_DECODERS[value]
+-                except KeyError:
+-                    supported = ", ".join(sorted(SUPPORTED_DECODERS.keys()))
+-                    raise DecodingError(
+-                        f"Unsupported Content-Encoding: {value!r}. "
+-                        f"Supported encodings are: {supported}"
+-                    )
+-                decoders.append(decoder_cls())
++                decoder_cls = SUPPORTED_DECODERS.get(value)
++                if decoder_cls is not None:
++                    decoders.append(decoder_cls())
+ 
+             if len(decoders) == 1:
+                 self._decoder = decoders[0]
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 53s</sub>
+
+### 💬 Copilot
+
+**Fix:** Changed `_get_content_decoder()` in `_models.py` to silently skip unsupported Content-Encoding values instead of raising `DecodingError`. When an unknown encoding is encountered, it's ignored and the response falls back to `IdentityDecoder` (raw bytes passthrough), restoring the previous graceful behavior.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
