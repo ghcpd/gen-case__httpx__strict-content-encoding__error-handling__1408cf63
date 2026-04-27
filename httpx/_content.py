@@ -31,12 +31,22 @@ __all__ = ["ByteStream"]
 class ByteStream(AsyncByteStream, SyncByteStream):
     def __init__(self, stream: bytes) -> None:
         self._stream = stream
+        self._aiterator: AsyncIterator[bytes] | None = None
 
     def __iter__(self) -> Iterator[bytes]:
         yield self._stream
 
-    async def __aiter__(self) -> AsyncIterator[bytes]:
-        yield self._stream
+    def __aiter__(self) -> AsyncIterator[bytes]:
+        async def iterator() -> AsyncIterator[bytes]:
+            yield self._stream
+
+        self._aiterator = iterator()
+        return self._aiterator
+
+    async def aclose(self) -> None:
+        if self._aiterator is not None:
+            await self._aiterator.aclose()
+            self._aiterator = None
 
 
 class IteratorByteStream(SyncByteStream):
